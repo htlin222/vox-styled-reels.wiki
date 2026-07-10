@@ -6,10 +6,53 @@ Facebook Page as a **Reel**, one per hour, with no local machine involved.
 - Workflow: [`.github/workflows/post-reel-queue.yml`](../blob/main/.github/workflows/post-reel-queue.yml)
 - Tool: [`fb-cli`](https://github.com/htlin222/fb-cli) `post-reel`, installed via `uvx`
 - Reusable recipe behind it: [CLI-as-CI/CD Pattern](CLI-as-CI-CD-Pattern)
+- How the videos themselves are designed: [Content Production Design](Content-Production-Design)
 
 ---
 
-## How it works
+## The full journey (idea → Facebook)
+
+Five workflows chain from a markdown deck all the way to a published Reel, each
+stage handing off through a durable GitHub artifact (issue, PR, release):
+
+```
+deck.md (issue, label "deck")
+  │ deck-to-issues.yml — deterministic markdown parse, one issue per card
+  ▼
+issue (label "card")
+  │ issue-to-card.yml — LLM drafts cards/<id>.json, zod-validated, PR + auto-merge
+  ▼
+cards/<id>.json on main
+  │ release-cards.yml — matrix: one runner per card
+  │   pnpm audio  → Edge-TTS narration + word timings (timing.json)
+  │   pnpm render → LongForm 1920×1080 + Shorts 1080×1920 (Remotion, h264)
+  ▼
+card-<id> Release (long.mp4 / short.mp4 / audio.mp3 / config.json)
+  │ post-reel-queue.yml — hourly cron (:17)
+  ▼
+Facebook Reel on the Dr. 蜥蜴 Page
+```
+
+| Stage | Trigger | Human in the loop? |
+| --- | --- | --- |
+| deck → issues | label `deck` on an issue | writes the deck |
+| issue → card PR | label `card` (author-guarded) | none — auto-merge when `validate` passes |
+| card → release | push to `main` touching `cards/*.json` | none |
+| release → FB | hourly cron | none (pause = disable workflow) |
+
+A live progress comment on the originating issue ticks through
+`generate → pr → merge → audio → render → release → 🎉` so each card's journey
+is observable from the issue itself.
+
+**Why hand off through releases instead of one mega-workflow?** Each stage is
+independently re-runnable (`workflow_dispatch` everywhere), a failure strands
+nothing (the artifact of the previous stage survives), and the FB drip can
+consume the backlog at its own rate-limited pace regardless of how fast cards
+are produced.
+
+---
+
+## The publish leg (release → FB)
 
 ```
 release-cards.yml  ──►  card-<id> Release (long.mp4 / short.mp4 / audio.mp3 / config.json)
