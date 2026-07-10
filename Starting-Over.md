@@ -34,7 +34,7 @@ ones to revisit, and the traps to pre-empt. Distilled from
 | --- | --- | --- |
 | **Edge TTS (unofficial)** | free, word timestamps, no key | budget for an official engine with timestamps (Azure Speech or ElevenLabs `with-timestamps`); keep the retry + cache scaffolding regardless |
 | **GitHub cron as the only scheduler** | zero infra | fine at 1/hour; if timing matters, batch-upload with Meta's `video_state=SCHEDULED` or fire `workflow_dispatch` from an external cron |
-| **No watchdog on the drip** | didn't exist yet | add a freshness check from day one: alert when the newest successful post is older than N hours (silent cron drops are the failure mode you won't see) |
+| **No watchdog on the drip** *(since fixed — `fb-drip-watchdog.yml`)* | didn't exist yet | add a freshness check from day one: alert when the newest successful post is older than N hours while a backlog exists (silent cron drops are the failure mode you won't see); auto-close the alert on recovery |
 | **Rate limit enforced by cadence only** | 1/hour ≪ 30/24h | if cadence ever rises, track post timestamps in the state file and enforce the *moving* 24 h window client-side |
 | **Flat-file posted log** | trivially auditable | still right at this scale; only outgrow it when there are multiple writers or per-item metadata |
 | **English-only rendering path** | content is English | for CJK content, bundle fonts in-repo on day one (tofu in headless Chromium is the #1 render bug) |

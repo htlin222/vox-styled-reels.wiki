@@ -100,6 +100,14 @@ delete a line to make that card eligible again; add a line to skip it.
 `make auth` in fb-cli when it expires (page token dies on app-revoke / password
 change).
 
+**Monitoring** — `fb-drip-watchdog.yml` (every 6 h) opens a `fb-watchdog`
+issue if unposted cards exist but nothing has posted for >12 h, and auto-closes
+it on recovery. If that issue appears, check in order: token expired → workflow
+failing (see its recent runs) → GitHub disabled the schedule (60-day
+inactivity). Test the alert path anytime with *Run workflow* →
+`simulate_stale: true`. Note GitHub throttles cron heavily — the hourly drip
+actually fires ~every 3.5 h, which is why the alert threshold is 12 h.
+
 ---
 
 ## Configuration

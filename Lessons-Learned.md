@@ -89,11 +89,13 @@ mark work done before the irreversible action has actually succeeded.
 
 ---
 
-### 6. GitHub cron is best-effort, not exact
+### 6. GitHub cron is best-effort, not exact — measured: 3.5× slower
 
-`schedule:` runs can be **delayed 30–60 min at peak or silently dropped**, and
-schedules are disabled entirely after 60 days of repo inactivity. Two of our
-design choices exist because of this:
+`schedule:` runs can be **delayed or silently dropped**, and schedules are
+disabled entirely after 60 days of repo inactivity. Not theoretical — measured
+on this repo: the hourly (`17 * * * *`) drip actually fired **about every
+3.5 hours** (07:53 → 11:19 → 15:01), i.e. the queue drains at ~7/day, not
+24/day. Design choices that exist because of this:
 
 - cron minute is `:17`, never `:00` (the most contended slot);
 - the queue is **state-driven, not time-driven** — a missed hour just means the
@@ -103,6 +105,12 @@ design choices exist because of this:
 If exact publish times ever matter, the Reels API's
 `video_state=SCHEDULED` + `scheduled_publish_time` is the hedge: batch-upload
 ahead of time and let Meta's scheduler do the precise timing.
+
+Because drops are **silent**, a watchdog exists
+(`.github/workflows/fb-drip-watchdog.yml`): every 6 h it alerts via a
+`fb-watchdog`-labeled issue only on *real* death — unposted cards exist but no
+successful post for >12 h (far above throttle noise) — and auto-closes the
+issue when the drip recovers. An empty queue is healthy.
 
 ---
 

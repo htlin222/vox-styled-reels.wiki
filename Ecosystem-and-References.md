@@ -119,5 +119,6 @@ Whisper is the fallback for timestamp-less engines.
 - If drift becomes unacceptable: external scheduler (Cloudflare Workers cron →
   `workflow_dispatch`) or Meta-side `SCHEDULED` publishing.
 - Silent failures need a watchdog: a freshness check that alerts when the last
-  successful post is older than expected is the standard remedy (not yet
-  implemented here — see [Starting Over](Starting-Over)).
+  successful post is older than expected is the standard remedy — implemented
+  here as `fb-drip-watchdog.yml` (issue-based alerting, auto-close on
+  recovery).
