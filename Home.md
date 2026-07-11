@@ -10,6 +10,7 @@ This wiki documents the design, the automation, and the hard-won lessons.
 | If you want to… | Read |
 | --- | --- |
 | Understand the visual/animation/audio design of the videos | [Content Production Design](Content-Production-Design) |
+| Learn how each effect is built (boil, karaoke, zoom, textures) | [Remotion Effects Cookbook](Remotion-Effects-Cookbook) |
 | Understand the full pipeline (deck → issue → card → render → FB) | [Reels → Facebook Pipeline](Reels-to-Facebook-Pipeline) |
 | Reuse the "run a CLI tool from CI" approach elsewhere | [Pattern: git-installed CLI as CI/CD](CLI-as-CI-CD-Pattern) |
 | Avoid the traps we already hit | [Lessons Learned](Lessons-Learned) |
