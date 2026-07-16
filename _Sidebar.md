@@ -17,6 +17,7 @@
 - [Pattern: git-installed CLI as CI/CD](CLI-as-CI-CD-Pattern)
 
 **Knowledge**
+- [Head First Software Architecture](Head-First-Software-Architecture)
 - [Lessons Learned](Lessons-Learned)
 - [Ecosystem & References](Ecosystem-and-References)
 - [Starting Over: the Blueprint](Starting-Over)
